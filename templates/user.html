@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}Käyttäjä {{ user.username }}{% endblock %}
+
+{% block content %}
+  <h2>Käyttäjä {{ user.username }}</h2>
+
+  {% if user.has_image %}
+  <img src="/image/{{ user.id }}" alt="Käyttäjän {{ user.username }} kuva" style="max-width: 200px; border-radius: 8px; margin-bottom: 1em;" />
+  {% endif %}
+
+  {% if user.id == session.user_id %}
+  <p><a href="/add_image">Lisää tai vaihda profiilikuva</a></p>
+  {% endif %}
+
+  <p>Käyttäjä on tehnyt {{ total_messages }} ilmoitusta.</p>
+
+  {% if total_messages > 0 %}
+  <p>
+    <a href="/user/{{ user.id }}/{{ page - 1 }}">&lt;&lt;</a>
+    Sivu {{ page }}/{{ page_count }}
+    <a href="/user/{{ user.id }}/{{ page + 1 }}">&gt;&gt;</a>
+  </p>
+
+  <ul>
+  {% for message in messages %}
+    <li>
+      <a href="/thread/{{ message.thread_id }}#{{ message.id }}" style="font-weight: bold; color: #1b5e20;">
+        {{ message.thread_title }}
+      </a>
+      <br />
+      <span style="color: #555; font-size: 0.9em;">Julkaistu: {{ message.sent_at }}</span>
+    </li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+{% endblock %}

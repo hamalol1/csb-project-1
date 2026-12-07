@@ -1,0 +1,127 @@
+
+body {
+  margin: auto;
+  max-width: 50em;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #e8f5e9; 
+  color: #333;
+}
+
+.header {
+  background-color: #2e7d32; 
+  color: white;
+  padding: 1.5em;
+  text-align: center;
+  margin: 0.5em 0 0 0;
+  border-radius: 8px 8px 0 0;
+}
+
+h1, h2, h3 {
+  margin: 0 0 0.5em 0;
+}
+
+
+.nav {
+  background-color: #c8e6c9;
+  padding: 0.5em;
+  margin: 0;
+  border-bottom: 3px solid #2e7d32;
+}
+
+nav {
+  text-align: center;
+}
+
+nav ul {
+  padding: 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+nav li {
+  display: inline-block;
+  padding: 0 1em;
+  margin: 0;
+}
+
+nav li:not(:first-of-type) {
+  margin-left: -0.25em;
+}
+
+nav li:not(:last-of-type) {
+  border-right: 1px solid #1b5e20;
+}
+
+nav a {
+  text-decoration: none;
+  color: #1b5e20;
+  font-weight: bold;
+}
+
+nav a:hover {
+  color: #2e7d32;
+  text-decoration: underline;
+}
+
+
+.content {
+  background-color: white;
+  padding: 2em;
+  margin: 0 0 0.5em 0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+
+.thread {
+  border: 1px solid #a5d6a7;
+  border-left: 5px solid #2e7d32;
+  margin: 1em 0;
+  padding: 1em;
+  border-radius: 4px;
+  background-color: #fafafa;
+  transition: background-color 0.2s;
+}
+
+.thread:hover {
+  background-color: #f1f8e9;
+}
+
+
+.info {
+  border: 1px solid #d4e157;
+  background-color: #f9fbe7;
+  color: #33691e;
+  margin: 1em 0;
+  padding: 1em;
+  border-radius: 4px;
+  font-weight: bold;
+  text-align: center;
+}
+
+
+input[type="text"], input[type="password"], textarea, input[type="file"], select {
+  width: 100%;
+  padding: 0.8em;
+  margin-top: 0.3em;
+  margin-bottom: 1.2em;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+input[type="submit"], button {
+  background-color: #2e7d32;
+  color: white;
+  padding: 0.8em 1.5em;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1em;
+}
+
+input[type="submit"]:hover, button:hover {
+  background-color: #1b5e20;
+}
