@@ -7,7 +7,7 @@ This project uses [uv](https://docs.astral.sh/uv/) for Python and dependency man
   ```powershell
   powershell -ExecutionPolicy ByPass -c "irm [https://astral.sh/uv/install.ps1](https://astral.sh/uv/install.ps1) | iex"
 
-## Linux / macOS:
+* **Linux / macOS:**
 curl -LsSf [https://astral.sh/uv/install.sh](https://astral.sh/uv/install.sh) | sh
 
 ### 2. Clone the repository and install dependencies
@@ -18,7 +18,7 @@ uv sync
 ### 3. Initialize the SQLite database
 uv run python -c "import sqlite3; con = sqlite3.connect('database.db'); con.executescript(open('schema.sql', encoding='utf-8').read()); con.close()"
 
-(Optional: to populate the database with sample users and threads, run uv run python seed.py. Otherwise, register new users directly through the web UI.)
+(Optional: to populate the database with sample users and threads, run ```uv run python seed.py```. Otherwise, register new users directly through the web UI.)
 
 ### 4. Run the application
 uv run flask run
