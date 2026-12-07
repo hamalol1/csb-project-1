@@ -1,23 +1,23 @@
 {% extends "layout.html" %}
 
-{% block title %}Etusivu{% endblock %}
+{% block title %}Home{% endblock %}
 
 {% block content %}
   {% if session.username %}
-  <p>Olet kirjautunut nimellä <strong>{{ session.username }}</strong></p>
+  <p>You are logged in as <strong>{{ session.username }}</strong></p>
   {% else %}
-  <p><a href="/login">Kirjaudu sisään tai luo tunnus</a> ilmoittaaksesi omista pelivuoroistasi.</p>
+  <p><a href="/login">Log in or create an account</a> to post your own tennis sessions.</p>
   {% endif %}
 
-  <h2>Avoimet pelivuorot</h2>
+  <h2>Open tennis sessions</h2>
 
   <p style="color: #555; font-size: 0.95em; margin-bottom: 1.5em; background-color: #f1f8e9; border: 1px solid #c5e1a5; padding: 1em; border-radius: 4px;">
-    <strong>Howdy innokas Tennispelaaja!</strong> Tällä sivulla näkyy kaikki avoimet pelivuorot, joita voit selata vapaasti. Voit etsiä itsellesi sopivaa peliseuraa ja ilmoittautua mukaan klikkaamalla vuoroa.
+    <strong>Hello, tennis enthusiast!</strong> Browse all open tennis sessions here. Find a session that suits you and join by clicking on it.
   </p>
 
   <p>
     <a href="/{{ page - 1 }}">&lt;&lt;</a>
-    Sivu {{ page }}/{{ page_count }}
+    Page {{ page }}/{{ page_count }}
     <a href="/{{ page + 1 }}">&gt;&gt;</a>
   </p>
 
@@ -25,14 +25,14 @@
   <div class="thread">
     <p>
       <a href="/thread/{{ thread.id }}" style="font-size: 1.2em; font-weight: bold; color: #1b5e20;">
-        {{ thread.location }} ({{ thread.play_time }})
+        {{ thread.location | english_location }} ({{ thread.play_time | english_play_time }})
       </a>
     </p>
     <p style="color: #333;">
-      <strong>Taso:</strong> {{ thread.skill_level }} | <strong>Kesto:</strong> {{ thread.duration }} h | <strong>Tarvitaan:</strong> {{ thread.player_count }} pelaajaa
+      <strong>Level:</strong> {{ thread.skill_level | english_skill_level }} | <strong>Duration:</strong> {{ thread.duration }} h | <strong>Players needed:</strong> {{ thread.player_count }}
     </p>
   </div>
   {% else %}
-  <p>Ei avoimia pelivuoroja tällä hetkellä.</p>
+  <p>There are no open sessions right now.</p>
   {% endfor %}
 {% endblock %}

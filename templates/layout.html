@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>{% block title %}{% endblock %} - Tikawe Tennis</title>
@@ -13,15 +13,15 @@
   <div class="nav">
     <nav>
       <ul>
-        <li><a href="/">Etusivu</a></li>
-        <li><a href="/search">Haku</a></li>
+        <li><a href="/">Home</a></li>
+        <li><a href="/search">Search</a></li>
         {% if session.user_id %}
-        <li><a href="/new_thread">Luo Pelivuoro</a></li>
-        <li><a href="/user/{{ session.user_id }}">Oma profiili</a></li>
-        <li><a href="/logout">Kirjaudu ulos</a></li>
+        <li><a href="/new_thread">Post a session</a></li>
+        <li><a href="/user/{{ session.user_id }}">My profile</a></li>
+        <li><a href="/logout">Log out</a></li>
         {% else %}
-        <li><a href="/register">Luo tunnus</a></li>
-        <li><a href="/login">Kirjaudu sisään</a></li>
+        <li><a href="/register">Create account</a></li>
+        <li><a href="/login">Log in</a></li>
         {% endif %}
       </ul>
     </nav>

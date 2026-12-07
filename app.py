@@ -21,6 +21,32 @@ def show_lines(content):
     content = content.replace("\n", "<br />")
     return markupsafe.Markup(content)
 
+@app.template_filter()
+def english_location(location):
+    return {
+        "Kimpisen massatenniskentät": "Kimpinen outdoor tennis courts",
+        "Huhtiniemen sisähalli": "Huhtiniemi indoor tennis hall",
+    }.get(location, location)
+
+@app.template_filter()
+def english_skill_level(skill_level):
+    return {
+        "Aloittelija": "Beginner",
+        "Keskitaso": "Intermediate",
+        "Kilpa": "Advanced",
+    }.get(skill_level, skill_level)
+
+@app.template_filter()
+def english_play_time(play_time):
+    return play_time.replace(" klo ", " at ")
+
+@app.template_filter()
+def english_thread_title(title):
+    location, separator, play_time = title.partition(" (")
+    if not separator or not play_time.endswith(")"):
+        return title
+    return f"{english_location(location)} ({english_play_time(play_time[:-1])})"
+
 # @app.before_request
 # def before_request():
 #     g.start_time = time.time()
@@ -43,7 +69,7 @@ def check_csrf():
 @app.route("/<int:page>")
 def index(page=1):
     if "user_id" not in session:
-        flash("Kirjaudu sisään nähdäksesi avoimet pelivuorot.", "error")
+        flash("Log in to view open tennis sessions.", "error")
         return redirect("/login")
 
     page_size = 10
@@ -70,27 +96,27 @@ def register():
         password2 = request.form["password2"]
 
         if not username or " " in username:
-            flash("VIRHE: Käyttäjänimi ei saa olla tyhjä tai sisältää välilyöntejä", "error")
+            flash("Error: Username cannot be empty or contain spaces.", "error")
             return render_template("register.html", filled={"username": username})
 
         if len(username) > 16:
-            flash("VIRHE: Käyttäjänimi saa olla enintään 16 merkkiä pitkä", "error")
+            flash("Error: Username must be no more than 16 characters long.", "error")
             return render_template("register.html", filled={"username": username})
 
         if " " in password1:
-            flash("VIRHE: Salasana ei saa sisältää välilyöntejä", "error")
+            flash("Error: Password cannot contain spaces.", "error")
             return render_template("register.html", filled={"username": username})
 
         if len(password1) < 4:
-            flash("VIRHE: Salasanan pitää olla vähintään 4 merkkiä pitkä", "error")
+            flash("Error: Password must be at least 4 characters long.", "error")
             return render_template("register.html", filled={"username": username})
 
         if len(password1) > 20:
-            flash("VIRHE: Salasanan pituus saa olla enintään 20 merkkiä", "error")
+            flash("Error: Password must be no more than 20 characters long.", "error")
             return render_template("register.html", filled={"username": username})
 
         if password1 != password2:
-            flash("VIRHE: Antamasi salasanat eivät ole samat", "error")
+            flash("Error: The passwords do not match.", "error")
             return render_template("register.html", filled={"username": username})
 
         password_hash = generate_password_hash(password1)
@@ -98,10 +124,10 @@ def register():
         try:
             sql = "INSERT INTO users (username, password_hash) VALUES (?, ?)"
             db.execute(sql, [username, password_hash])
-            flash("Tunnuksen luominen onnistui, voit nyt kirjautua sisään")
+            flash("Account created successfully. You can now log in.")
             return redirect("/")
         except sqlite3.IntegrityError:
-            flash("VIRHE: Valitsemasi tunnus on jo varattu", "error")
+            flash("Error: That username is already taken.", "error")
             return render_template("register.html", filled={"username": username})
 
 @app.route("/login", methods=["GET", "POST"])
@@ -122,10 +148,10 @@ def login():
             session["user_id"] = user_id
             session["csrf_token"] = secrets.token_hex(16)
 
-            flash("Kirjautuminen onnistui!")
+            flash("You have logged in successfully!")
             return redirect("/user/" + str(user_id))
 
-        flash("VIRHE: Väärä tunnus tai salasana", "error")
+        flash("Error: Incorrect username or password.", "error")
         return render_template("login.html", filled_username=username)
 
 @app.route("/logout")
@@ -158,7 +184,7 @@ def new_thread():
         try:
             dt = datetime.strptime(play_time_raw, "%Y-%m-%dT%H:%M")
             if dt < datetime.now():
-                flash("Peliajan on oltava tulevaisuudessa.", "error")
+                flash("The session must be scheduled for a future date and time.", "error")
                 return redirect("/new_thread")
 
             dt = dt.replace(minute=0)
@@ -188,13 +214,13 @@ def new_thread():
 
         forum.add_thread(play_time, location, skill_level, p_count, duration_h, content, user_id)
 
-        flash("Pelivuoro ilmoitettu onnistuneesti!")
+        flash("Tennis session posted successfully!")
         return redirect("/")
 
 @app.route("/thread/<int:thread_id>")
 def show_thread(thread_id):
     if "user_id" not in session:
-        flash("Kirjaudu sisään nähdäksesi ilmoituksen tarkemmat tiedot.", "error")
+        flash("Log in to view the full details of this session.", "error")
         return redirect("/login")
 
     thread = forum.get_thread(thread_id)
@@ -235,8 +261,13 @@ def edit_message(message_id):
     if not message:
         abort(404)
 
-    if message["user_id"] != session["user_id"]:
-        abort(403)
+    # FLAW 1 (A01:2021 - Broken Access Control):
+    # The application does not verify that the logged-in user owns the message,
+    # allowing any authenticated user to edit other users' messages by changing
+    # the message_id in the URL (IDOR).
+    # FIX 1: Uncomment the lines below to verify ownership before allowing edits.
+    # if message["user_id"] != session["user_id"]:
+    #     abort(403)
 
     if request.method == "GET":
         return render_template("edit.html", message=message)
@@ -258,13 +289,13 @@ def remove_thread(thread_id):
         abort(403)
 
     forum.remove_thread(thread_id)
-    flash("Ilmoitus poistettu onnistuneesti.")
+    flash("Session deleted successfully.")
     return redirect("/")
 
 @app.route("/search")
 def search():
     if "user_id" not in session:
-        flash("Kirjaudu sisään etsiäksesi pelivuoroja.", "error")
+        flash("Log in to search for tennis sessions.", "error")
         return redirect("/login")
 
     play_time = request.args.get("play_time", "")
@@ -337,17 +368,17 @@ def add_image():
         check_csrf()
         file = request.files["image"]
         if not file.filename.endswith(".jpg"):
-            flash("VIRHE: Lähettämäsi tiedosto ei ole jpg-tiedosto", "error")
+            flash("Error: The uploaded file is not a JPG image.", "error")
             return redirect("/add_image")
 
         image = file.read()
         if len(image) > 100 * 1024:
-            flash("VIRHE: Lähettämäsi tiedosto on liian suuri", "error")
+            flash("Error: The uploaded file is too large.", "error")
             return redirect("/add_image")
 
         user_id = session["user_id"]
         users.update_image(user_id, image)
-        flash("Kuvan lisääminen onnistui")
+        flash("Profile picture uploaded successfully.")
         return redirect("/user/" + str(user_id))
 
 @app.route("/image/<int:user_id>")
@@ -374,11 +405,11 @@ def join():
     if len(participants) < thread["player_count"]:
         try:
             forum.add_participant(session["user_id"], thread_id)
-            flash("Olet nyt mukana pelivuorolla!")
+            flash("You have joined the session!")
         except sqlite3.IntegrityError:
-            flash("Olet jo mukana.", "error")
+            flash("You have already joined this session.", "error")
     else:
-        flash("Vuoro on jo täynnä.", "error")
+        flash("This session is already full.", "error")
     return redirect("/thread/" + str(thread_id))
 
 @app.route("/leave", methods=["POST"])
@@ -387,7 +418,7 @@ def leave():
     check_csrf()
     thread_id = int(request.form["thread_id"])
     forum.remove_participant(session["user_id"], thread_id)
-    flash("Ilmoittautuminen peruttu.")
+    flash("You have left the session.")
     return redirect("/thread/" + str(thread_id))
 
 @app.route("/edit_thread/<int:thread_id>", methods=["GET", "POST"])
@@ -430,7 +461,7 @@ def edit_thread(thread_id):
         try:
             dt = datetime.strptime(play_time_raw, "%Y-%m-%dT%H:%M")
             if dt < datetime.now():
-                flash("Peliajan on oltava tulevaisuudessa.", "error")
+                flash("The session must be scheduled for a future date and time.", "error")
                 return redirect("/edit_thread/" + str(thread_id))
 
             dt = dt.replace(minute=0)
@@ -457,16 +488,16 @@ def edit_thread(thread_id):
         if first_message:
             forum.update_message(first_message["id"], content)
 
-        flash("Ilmoitusta muokattu onnistuneesti!")
+        flash("Session updated successfully!")
         return redirect("/thread/" + str(thread_id))
 
 
 @app.errorhandler(403)
 def forbidden(_e):
-    flash("Pääsy evätty. Kirjaudu sisään käyttääksesi tätä toimintoa.", "error")
+    flash("Access denied. Please log in to use this feature.", "error")
     return redirect("/login")
 
 @app.errorhandler(404)
 def not_found(_e):
-    flash("Etsimääsi sivua tai ilmoitusta ei löytynyt.", "error")
+    flash("The page or session you requested could not be found.", "error")
     return redirect("/")

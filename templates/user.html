@@ -1,24 +1,24 @@
 {% extends "layout.html" %}
 
-{% block title %}Käyttäjä {{ user.username }}{% endblock %}
+{% block title %}User {{ user.username }}{% endblock %}
 
 {% block content %}
-  <h2>Käyttäjä {{ user.username }}</h2>
+  <h2>User {{ user.username }}</h2>
 
   {% if user.has_image %}
-  <img src="/image/{{ user.id }}" alt="Käyttäjän {{ user.username }} kuva" style="max-width: 200px; border-radius: 8px; margin-bottom: 1em;" />
+  <img src="/image/{{ user.id }}" alt="Profile picture of {{ user.username }}" style="max-width: 200px; border-radius: 8px; margin-bottom: 1em;" />
   {% endif %}
 
   {% if user.id == session.user_id %}
-  <p><a href="/add_image">Lisää tai vaihda profiilikuva</a></p>
+  <p><a href="/add_image">Add or change profile picture</a></p>
   {% endif %}
 
-  <p>Käyttäjä on tehnyt {{ total_messages }} ilmoitusta.</p>
+  <p>This user has posted {{ total_messages }} sessions.</p>
 
   {% if total_messages > 0 %}
   <p>
     <a href="/user/{{ user.id }}/{{ page - 1 }}">&lt;&lt;</a>
-    Sivu {{ page }}/{{ page_count }}
+    Page {{ page }}/{{ page_count }}
     <a href="/user/{{ user.id }}/{{ page + 1 }}">&gt;&gt;</a>
   </p>
 
@@ -26,10 +26,10 @@
   {% for message in messages %}
     <li>
       <a href="/thread/{{ message.thread_id }}#{{ message.id }}" style="font-weight: bold; color: #1b5e20;">
-        {{ message.thread_title }}
+        {{ message.thread_title | english_thread_title }}
       </a>
       <br />
-      <span style="color: #555; font-size: 0.9em;">Julkaistu: {{ message.sent_at }}</span>
+      <span style="color: #555; font-size: 0.9em;">Posted: {{ message.sent_at }}</span>
     </li>
   {% endfor %}
   </ul>

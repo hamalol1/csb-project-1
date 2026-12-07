@@ -1,22 +1,22 @@
 {% extends "layout.html" %}
 
-{% block title %}Kirjautuminen{% endblock %}
+{% block title %}Log in{% endblock %}
 
 {% block content %}
-  <h2>Kirjaudu sisään</h2>
+  <h2>Log in</h2>
 
   <form action="/login" method="post">
     <p>
-      <label for="username">Tunnus</label>:<br />
+      <label for="username">Username</label>:<br />
       <input type="text" id="username" name="username" value="{{ filled_username if filled_username else '' }}" required />
     </p>
     <p>
-      <label for="password">Salasana</label>:<br />
+      <label for="password">Password</label>:<br />
       <input type="password" id="password" name="password" required />
     </p>
 
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" value="Kirjaudu" />
+    <input type="submit" value="Log in" />
   </form>
-  <p><a href="/register">Luo uusi tunnus</a></p>
+  <p><a href="/register">Create a new account</a></p>
 {% endblock %}

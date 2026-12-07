@@ -1,15 +1,15 @@
 {% extends "layout.html" %}
 
-{% block title %}Lisää profiilikuva{% endblock %}
+{% block title %}Add profile picture{% endblock %}
 
 {% block content %}
-  <h2>Lisää profiilikuva</h2>
+  <h2>Add profile picture</h2>
   <form action="/add_image" method="post" enctype="multipart/form-data">
     <p>
-      <label for="image">Kuva (vain .jpg)</label>:<br />
+      <label for="image">Image (JPG only)</label>:<br />
       <input type="file" id="image" name="image" accept=".jpg" required />
     </p>
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" value="Lähetä" />
+    <input type="submit" value="Upload" />
   </form>
 {% endblock %}
