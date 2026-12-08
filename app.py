@@ -130,6 +130,11 @@ def register():
             flash("Error: That username is already taken.", "error")
             return render_template("register.html", filled={"username": username})
 
+# FIX 4 (helper variables for rate limiting / brute-force protection):
+# MAX_LOGIN_ATTEMPTS = 5
+# LOCKOUT_WINDOW = 60  # seconds
+# failed_login_attempts = {}
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
@@ -139,19 +144,37 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
 
+        # FLAW 4 (A07:2021 - Identification and Authentication Failures / CWE-307):
+        # Endless amount of authentications allowed which allows brute forcing.
+        # FIX 4: Uncomment the helper variables above the function and the rate-limiting lines
+        # below to temporarily block excessive failed attempts with HTTP 429.
+        # now = time.time()
+        # key = (request.remote_addr, username)
+        # attempts = [t for t in failed_login_attempts.get(key, []) if now - t < LOCKOUT_WINDOW]
+        # failed_login_attempts[key] = attempts
+        # if len(attempts) >= MAX_LOGIN_ATTEMPTS:
+        #     flash("ERROR: Too many logins, try again later.", "error")
+        #     return render_template("login.html", filled_username=username), 429
+
         sql = "SELECT id, password_hash FROM users WHERE username = ?"
         result = db.query(sql, [username])
 
         if result and check_password_hash(result[0]["password_hash"], password):
+            # FIX 4: Reset failed attempts after a successful login.
+            # failed_login_attempts.pop(key, None)
+
             user_id = result[0]["id"]
             session["username"] = username
             session["user_id"] = user_id
             session["csrf_token"] = secrets.token_hex(16)
 
-            flash("You have logged in successfully!")
+            flash("Kirjautuminen onnistui!")
             return redirect("/user/" + str(user_id))
 
-        flash("Error: Incorrect username or password.", "error")
+        # FIX 4: Record the timestamp of the failed login attempt.
+        # failed_login_attempts.setdefault(key, []).append(now)
+
+        flash("VIRHE: Väärä tunnus tai salasana", "error")
         return render_template("login.html", filled_username=username)
 
 @app.route("/logout")
