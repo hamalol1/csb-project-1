@@ -92,25 +92,44 @@ def search_threads(play_time, location, player_count, page, page_size):
                     u.username, t.skill_level, t.player_count, t.duration
              FROM threads t, users u
              WHERE t.user_id = u.id AND t.visible = 1"""
-    params = []
 
+    # FLAW 2 (A03:2021 - Injection / SQL Injection):
+    # User input is interpolated directly into the SQL query string instead of
+    # using parameterized placeholders, enabling SQL injection via search fields.
     if play_time:
-        sql += " AND t.play_time LIKE ?"
-        params.append("%" + play_time + "%")
+        sql += f" AND t.play_time LIKE '%{play_time}%'"
     if location:
-        sql += " AND t.location = ?"
-        params.append(location)
+        sql += f" AND t.location = '{location}'"
     if player_count:
-        sql += " AND t.player_count = ?"
-        params.append(player_count)
-
-    sql += " ORDER BY t.id DESC LIMIT ? OFFSET ?"
+        sql += f" AND t.player_count = '{player_count}'"
 
     limit = page_size
     offset = page_size * (page - 1)
-    params.extend([limit, offset])
+    sql += f" ORDER BY t.id DESC LIMIT {limit} OFFSET {offset}"
 
-    return db.query(sql, params)
+    return db.query(sql)
+
+    # FIX 2: Comment out the vulnerable block above and uncomment the
+    # parameterized query implementation below.
+    # params = []
+
+    # if play_time:
+    #     sql += " AND t.play_time LIKE ?"
+    #     params.append("%" + play_time + "%")
+    # if location:
+    #     sql += " AND t.location = ?"
+    #     params.append(location)
+    # if player_count:
+    #     sql += " AND t.player_count = ?"
+    #     params.append(player_count)
+
+    # sql += " ORDER BY t.id DESC LIMIT ? OFFSET ?"
+
+    # limit = page_size
+    # offset = page_size * (page - 1)
+    # params.extend([limit, offset])
+
+    # return db.query(sql, params)
 
 def get_participants(thread_id):
     sql = """SELECT u.id, u.username
