@@ -19,8 +19,8 @@ app.secret_key = config.SECRET_KEY
 # FLAW 5 (A09:2021 - Security Logging and Monitoring Failures:
 # The application does not record security-relevant events (failed logins,
 # unauthorized access attempts, or destructive actions)
-# FIX 5: Uncomment the logging configuration below and the security_logger calls
-# in login(), remove_thread(), and forbidden().
+# FIX 5: Uncomment the logging configuration below and the security_logger calls rows
+# in login(), remove_thread(), and forbidden() functions.
 # import logging
 # security_logger = logging.getLogger("security")
 # security_logger.setLevel(logging.INFO)
@@ -178,10 +178,11 @@ def login():
             session["user_id"] = user_id
             session["csrf_token"] = secrets.token_hex(16)
 
-            # FIX 5: Log successful authentication without sensitive secrets.
-            # security_logger.info("LOGIN_SUCCESS username=%r user_id=%s ip=%s", username, user_id, request.remote_addr)
 
-            flash("Kirjautuminen onnistui!")
+            # FIX 5: Log successful authentication without sensitive secrets.
+            security_logger.info("LOGIN_SUCCESS username=%r user_id=%s ip=%s", username, user_id, request.remote_addr)
+
+            flash("Login successful!")
             return redirect("/user/" + str(user_id))
 
         # FIX 4: Record the timestamp of the failed login attempt.
@@ -190,7 +191,7 @@ def login():
         # FIX 5: Log failed login attempts with target username and client IP.
         # security_logger.warning("LOGIN_FAILED username=%r ip=%s", username, request.remote_addr)
 
-        flash("VIRHE: Väärä tunnus tai salasana", "error")
+        flash("ERROR: Incorrect username or password.", "error")
         return render_template("login.html", filled_username=username)
 
 @app.route("/logout")
@@ -205,9 +206,9 @@ def new_thread():
     require_login()
 
     if request.method == "GET":
-        nyt = datetime.now()
-        seuraava_tunti = (nyt + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
-        min_time = seuraava_tunti.strftime("%Y-%m-%dT%H:%M")
+        current_time = datetime.now()
+        next_hour = (current_time + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+        min_time = next_hour.strftime("%Y-%m-%dT%H:%M")
         return render_template("new_thread.html", min_time=min_time)
 
     if request.method == "POST":
@@ -252,6 +253,9 @@ def new_thread():
         user_id = session["user_id"]
 
         forum.add_thread(play_time, location, skill_level, p_count, duration_h, content, user_id)
+
+        # FIX 5: Log successful thread creation.
+        # security_logger.info("THREAD_CREATED play_time=%r location=%r skill_level=%r p_count=%d duration_h=%d user_id=%s ip=%s", play_time, location, skill_level, p_count, duration_h, user_id, request.remote_addr)
 
         flash("Tennis session posted successfully!")
         return redirect("/")
@@ -330,7 +334,7 @@ def remove_thread(thread_id):
     forum.remove_thread(thread_id)
     # FIX 5: Log destructive state-changing actions for auditability.
     # security_logger.info("THREAD_DELETED thread_id=%s user_id=%s ip=%s", thread_id, session["user_id"], request.remote_addr)
-    flash("Ilmoitus poistettu onnistuneesti.")
+    flash("Post deleted successfully.")
     return redirect("/")
 
 @app.route("/search")
@@ -477,9 +481,9 @@ def edit_thread(thread_id):
     first_message = messages[0] if messages else None
 
     if request.method == "GET":
-        nyt = datetime.now()
-        seuraava_tunti = (nyt + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
-        min_time = seuraava_tunti.strftime("%Y-%m-%dT%H:%M")
+        current_time = datetime.now()
+        next_hour = (current_time + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+        min_time = next_hour.strftime("%Y-%m-%dT%H:%M")
 
         try:
             dt = datetime.strptime(thread["play_time"], "%d.%m.%Y klo %H:%M")
@@ -537,7 +541,7 @@ def edit_thread(thread_id):
 def forbidden(_e):
     # FIX 5: Log all 403 Forbidden events.
     # security_logger.warning("ACCESS_DENIED_403 path=%r user_id=%s ip=%s", request.path, session.get("user_id"), request.remote_addr)
-    flash("Pääsy evätty. Kirjaudu sisään käyttääksesi tätä toimintoa.", "error")
+    flash("Access denied. Log in to use this feature.", "error")
     return redirect("/login")
 
 @app.errorhandler(404)
