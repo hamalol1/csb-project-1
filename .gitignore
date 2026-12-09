@@ -3,3 +3,4 @@ database.db
 .vscode
 .venv/
 .env
+security.log

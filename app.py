@@ -3,6 +3,7 @@ import time
 import math
 import secrets
 from datetime import datetime, timedelta
+from unittest import result
 import markupsafe
 from flask import Flask, redirect, render_template, request, session, abort, make_response, g, flash
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -14,6 +15,25 @@ import users
 
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
+
+# FLAW 5 (A09:2021 - Security Logging and Monitoring Failures:
+# The application does not record security-relevant events (failed logins,
+# unauthorized access attempts, or destructive actions)
+# FIX 5: Uncomment the logging configuration below and the security_logger calls
+# in login(), remove_thread(), and forbidden().
+# import logging
+# security_logger = logging.getLogger("security")
+# security_logger.setLevel(logging.INFO)
+# if not security_logger.handlers:
+#     _formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+#     _file_handler = logging.FileHandler("security.log", encoding="utf-8")
+#     _file_handler.setFormatter(_formatter)
+#     _stream_handler = logging.StreamHandler()
+#     _stream_handler.setFormatter(_formatter)
+#     security_logger.addHandler(_file_handler)
+#     security_logger.addHandler(_stream_handler)
+
+
 
 @app.template_filter()
 def show_lines(content):
@@ -46,16 +66,6 @@ def english_thread_title(title):
     if not separator or not play_time.endswith(")"):
         return title
     return f"{english_location(location)} ({english_play_time(play_time[:-1])})"
-
-# @app.before_request
-# def before_request():
-#     g.start_time = time.time()
-
-# @app.after_request
-# def after_request(response):
-#     elapsed_time = round(time.time() - g.start_time, 2)
-#     print("elapsed time:", elapsed_time, "s")
-#     return response
 
 def require_login():
     if "user_id" not in session:
@@ -168,11 +178,17 @@ def login():
             session["user_id"] = user_id
             session["csrf_token"] = secrets.token_hex(16)
 
+            # FIX 5: Log successful authentication without sensitive secrets.
+            # security_logger.info("LOGIN_SUCCESS username=%r user_id=%s ip=%s", username, user_id, request.remote_addr)
+
             flash("Kirjautuminen onnistui!")
             return redirect("/user/" + str(user_id))
 
         # FIX 4: Record the timestamp of the failed login attempt.
         # failed_login_attempts.setdefault(key, []).append(now)
+
+        # FIX 5: Log failed login attempts with target username and client IP.
+        # security_logger.warning("LOGIN_FAILED username=%r ip=%s", username, request.remote_addr)
 
         flash("VIRHE: Väärä tunnus tai salasana", "error")
         return render_template("login.html", filled_username=username)
@@ -312,7 +328,9 @@ def remove_thread(thread_id):
         abort(403)
 
     forum.remove_thread(thread_id)
-    flash("Session deleted successfully.")
+    # FIX 5: Log destructive state-changing actions for auditability.
+    # security_logger.info("THREAD_DELETED thread_id=%s user_id=%s ip=%s", thread_id, session["user_id"], request.remote_addr)
+    flash("Ilmoitus poistettu onnistuneesti.")
     return redirect("/")
 
 @app.route("/search")
@@ -517,7 +535,9 @@ def edit_thread(thread_id):
 
 @app.errorhandler(403)
 def forbidden(_e):
-    flash("Access denied. Please log in to use this feature.", "error")
+    # FIX 5: Log all 403 Forbidden events.
+    # security_logger.warning("ACCESS_DENIED_403 path=%r user_id=%s ip=%s", request.path, session.get("user_id"), request.remote_addr)
+    flash("Pääsy evätty. Kirjaudu sisään käyttääksesi tätä toimintoa.", "error")
     return redirect("/login")
 
 @app.errorhandler(404)
