@@ -3,7 +3,6 @@ import time
 import math
 import secrets
 from datetime import datetime, timedelta
-from unittest import result
 import markupsafe
 from flask import Flask, redirect, render_template, request, session, abort, make_response, g, flash
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -20,7 +19,7 @@ app.secret_key = config.SECRET_KEY
 # The application does not record security-relevant events (failed logins,
 # unauthorized access attempts, or destructive actions)
 # FIX 5: Uncomment the logging configuration below and the security_logger calls rows
-# in login(), remove_thread(), and forbidden() functions.
+# in login(), remove_thread(), new_thread(), and forbidden() functions.
 # import logging
 # security_logger = logging.getLogger("security")
 # security_logger.setLevel(logging.INFO)
@@ -180,7 +179,7 @@ def login():
 
 
             # FIX 5: Log successful authentication without sensitive secrets.
-            security_logger.info("LOGIN_SUCCESS username=%r user_id=%s ip=%s", username, user_id, request.remote_addr)
+            # security_logger.info("LOGIN_SUCCESS username=%r user_id=%s ip=%s", username, user_id, request.remote_addr)
 
             flash("Login successful!")
             return redirect("/user/" + str(user_id))

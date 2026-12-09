@@ -1,7 +1,7 @@
 import os
 import secrets
 
-# FLAW 3 (A02:2021 - Cryptographic Failures / CWE-321: Use of Hard-coded Cryptographic
+# FLAW 3 (A02:2021 - Cryptographic Failures / CWE-321: Use of Hard-coded Cryptographic key)
 # The cryptographic signing key used by Flask to sign session cookies is hardcoded
 # directly in the public source code. Anyone who reads the repository can forge
 # valid session cookies for any user without knowing their password.
