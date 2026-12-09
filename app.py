@@ -139,7 +139,7 @@ def register():
             flash("Error: That username is already taken.", "error")
             return render_template("register.html", filled={"username": username})
 
-# FIX 4 (helper variables for rate limiting / brute-force protection):
+# FIX 4 (variables for rate limiting / brute-force protection):
 # MAX_LOGIN_ATTEMPTS = 5
 # LOCKOUT_WINDOW = 60  # seconds
 # failed_login_attempts = {}
@@ -156,7 +156,7 @@ def login():
         # FLAW 4 (A07:2021 - Identification and Authentication Failures / CWE-307):
         # Endless amount of authentications allowed which allows brute forcing.
         # FIX 4: Uncomment the helper variables above the function and the rate-limiting lines
-        # below to temporarily block excessive failed attempts with HTTP 429.
+        # below to temporarily block excessive failed attempts.
         # now = time.time()
         # key = (request.remote_addr, username)
         # attempts = [t for t in failed_login_attempts.get(key, []) if now - t < LOCKOUT_WINDOW]
@@ -306,8 +306,8 @@ def edit_message(message_id):
     # FLAW 1 (A01:2021 - Broken Access Control):
     # The application does not verify that the logged-in user owns the message,
     # allowing any authenticated user to edit other users' messages by changing
-    # the message_id in the URL (IDOR).
-    # FIX 1: Uncomment the lines below to verify ownership before allowing edits.
+    # the message_id in the url.
+    # FIX 1: Uncomment the lines below to check ownership before allowing edits.
     # if message["user_id"] != session["user_id"]:
     #     abort(403)
 
@@ -331,7 +331,7 @@ def remove_thread(thread_id):
         abort(403)
 
     forum.remove_thread(thread_id)
-    # FIX 5: Log destructive state-changing actions for auditability.
+    # FIX 5: Log thread deletion.
     # security_logger.info("THREAD_DELETED thread_id=%s user_id=%s ip=%s", thread_id, session["user_id"], request.remote_addr)
     flash("Post deleted successfully.")
     return redirect("/")
