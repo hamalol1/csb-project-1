@@ -42,11 +42,10 @@ Open `http://127.0.0.1:5000` in your browser.
 ## Using the Application
 
 ### Creating an Account and Logging In
-1. Opening `http://127.0.0.1:5000` redirects unauthenticated visitors to the `/login` page.
+1. Opening `http://127.0.0.1:5000` puts visitors to the `/login` page.
 2. Go to `/register` (via the registration link) to create a new account:
-   * **Username:** 1–16 characters, no spaces.
-   * **Password:** 4–20 characters, no spaces (enter twice to confirm).
-3. Log in at `/login` with your new credentials. *(If you ran `seed.py`, you can also log in with `user_1` through `user_1000` using the password `testi123`.)*
+3. Log in at `/login` with your credentials.
+*(If you ran `seed.py`, you can also log in with `user_1` through `user_1000` using the password `testi123`.)*
 
 ### What You Can Do
 * **Browse tennis sessions:** View all open tennis session postings on the front page (`/`).
