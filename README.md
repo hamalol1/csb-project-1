@@ -50,7 +50,7 @@ Open `http://127.0.0.1:5000` in your browser.
 
 ### What You Can Do
 * **Browse tennis sessions:** View all open tennis session postings on the front page (`/`).
-* **Create, edit, and delete sessions:** Post a new session (`/new_thread`) specifying the court location (*Kimpinen outdoor tennis courts* or *Huhtiniemi indoor tennis hall*), skill level (*Beginner*, *Intermediate*, or *Advanced*), future date and time on the hour, duration (1–10 hours), number of players needed (1–4), and additional details. You can edit or delete your own postings later.
+* **Create, edit, and delete sessions:** Post a new session (`/new_thread`) specifying the court location, skill level, date, needed amount of players. You can edit or delete your own postings later.
 * **Join, leave, and comment:** Open any session to sign up for a spot, cancel your sign-up, or post and edit messages in the thread.
 * **Search sessions:** Filter postings on `/search` by time, location, and required player count.
 * **Manage your profile:** View your post count and own session postings on `/user/<id>`, and upload a `.jpg` profile picture (max 100 KB) via `/add_image`.
