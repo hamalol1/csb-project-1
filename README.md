@@ -6,19 +6,19 @@ This project uses [uv](https://docs.astral.sh/uv/) for Python and dependency man
 
 **Windows (PowerShell):**
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm [https://astral.sh/uv/install.ps1](https://astral.sh/uv/install.ps1) | iex"
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
 **Linux / macOS:**
 ```bash
-curl -LsSf [https://astral.sh/uv/install.sh](https://astral.sh/uv/install.sh) | sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
 *(Restart your terminal after installing `uv` if the command is not recognized immediately.)*
 
 ### 2. Clone the repository and install dependencies
 ```bash
-git clone [https://github.com/hamalol1/csb-project-1.git](https://github.com/hamalol1/csb-project-1.git)
+git clone https://github.com/hamalol1/csb-project-1.git
 cd csb-project-1
 uv sync
 ```
